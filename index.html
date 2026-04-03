@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Система учета боевых гусей — DB Lifecycle</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/dracula.min.css">
+
+<style>
+:root {
+  --r-main-font-size: 30px;
+  --purple: #a78bfa;
+  --orange: #fb923c;
+  --gray: #9ca3af;
+}
+
+.reveal section {
+  text-align: left;
+}
+
+.reveal h1 {
+  font-size: 2.2em;
+  color: var(--purple);
+}
+
+.reveal h2 {
+  font-size: 1.6em;
+  color: var(--orange);
+  margin-bottom: 20px;
+}
+
+.reveal h3 {
+  color: var(--gray);
+}
+
+.reveal ul {
+  margin-top: 15px;
+}
+
+.reveal li {
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.highlight {
+  color: var(--purple);
+  font-weight: bold;
+}
+
+.accent {
+  color: var(--orange);
+  font-weight: bold;
+}
+
+.muted {
+  color: var(--gray);
+}
+
+.box {
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+
+code {
+  font-size: 0.8em;
+}
+</style>
+</head>
+
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section>
+<h1>Система учета боевых гусей</h1>
+<h3 class="muted">Полный цикл разработки БД</h3>
+</section>
+
+<section>
+<h2>Почему pgAdmin?</h2>
+<div class="box">
+<ul>
+<li>Графический доступ к <span class="highlight">PostgreSQL</span> без CLI</li>
+<li>Удобный запуск <span class="accent">SQL-запросов</span></li>
+<li>Просмотр таблиц, индексов и связей</li>
+<li>Контроль состояния базы в реальном времени</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Мониторинг и ручные запросы</h2>
+<div class="box">
+<ul>
+<li><span class="highlight">Мониторинг:</span> подключения, блокировки, нагрузка</li>
+<li><span class="accent">Query Tool:</span> аналитика и отладка</li>
+<li>Проверка данных после миграций</li>
+<li class="muted">Только для анализа, не для изменения схемы</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Migration engine</h2>
+<div class="box">
+<ul>
+<li>Все изменения — <span class="accent">SQL-файлы</span></li>
+<li>Каждый файл = <span class="highlight">версия</span></li>
+<li>Хранятся в Git</li>
+<li>Применяются автоматически</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Как это работает</h2>
+<div class="box">
+<pre><code>001_create_tables.sql
+002_add_column.sql
+003_add_index.sql</code></pre>
+<ul>
+<li>Каждый файл выполняется один раз</li>
+<li>Есть контроль порядка</li>
+<li>Возможен откат</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Dev vs Prod</h2>
+<div class="box">
+<ul>
+<li><span class="highlight">Dev:</span> разработка и тесты</li>
+<li><span class="accent">Prod:</span> реальные данные</li>
+<li>Ошибки не доходят до пользователей</li>
+<li>Повышается стабильность</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Dev-контуры</h2>
+<div class="box">
+<ul>
+<li>1–3 среды разработки</li>
+<li>Локальная среда</li>
+<li>Общий сервер</li>
+<li class="muted">Иногда staging перед Prod</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Данные и бэкапы</h2>
+<div class="box">
+<ul>
+<li>Постоянный поток данных</li>
+<li>Зависимость от нагрузки</li>
+<li>Бэкапы:
+<ul>
+<li class="highlight">ежедневные — полные</li>
+<li class="accent">ежечасные — инкрементальные</li>
+</ul>
+</li>
+<li>Хранение отдельно</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>CI/CD</h2>
+<div class="box">
+<ul>
+<li><span class="highlight">CI:</span>
+<ul>
+<li>Временная БД в Docker</li>
+<li>Прогон миграций</li>
+<li>Проверка ошибок</li>
+</ul>
+</li>
+<li><span class="accent">CD:</span>
+<ul>
+<li>Автодеплой в Prod</li>
+<li>Без ручного вмешательства</li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Синхронизация</h2>
+<div class="box">
+<ul>
+<li>Migration-based подход</li>
+<li>Dev → Git → CI → Prod</li>
+<li>Нет прямых правок Prod</li>
+<li>Полная воспроизводимость</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Почему это надежно</h2>
+<div class="box">
+<ul>
+<li>Одинаковая схема</li>
+<li>Нет потерянных изменений</li>
+<li>Любую версию можно восстановить</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Проверки CI</h2>
+<div class="box">
+<ul>
+<li>SQL без ошибок</li>
+<li>Нет конфликтов</li>
+<li>Корректная структура</li>
+<li>Создание БД с нуля</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h1>Итог</h1>
+<div class="box">
+<ul>
+<li>Управление через код</li>
+<li>Контроль изменений</li>
+<li>Минимум ошибок</li>
+<li class="highlight">Готовность к масштабированию</li>
+</ul>
+</div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.js"></script>
+<script>
+Reveal.initialize({ hash: true, transition: 'slide' });
+</script>
+
+</body>
+</html>
